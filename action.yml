@@ -1,0 +1,15 @@
+name: AI Lie Detector
+description: Inspect two checked-out Git revisions for weakened tests and CI changes. No test execution.
+inputs:
+  base:
+    description: Base commit, available in the checkout
+    required: true
+  head:
+    description: Candidate commit, available in the checkout
+    required: true
+  fail-on-review:
+    description: Treat review warnings as a failing check
+    default: 'false'
+runs:
+  using: node24
+  main: action.mjs

@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>AI Lie Detector</title>
+<style>:root{color-scheme:dark;--bg:#0c0f13;--panel:#13171e;--sub:#191e26;--line:#292f38;--weak:#98a4b4;--text:#edf1f6;--green:#68e6c0;--red:#ff7a79;--gold:#edbf70;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,.upload{cursor:pointer}button{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid #343b45;border-radius:8px;background:#181d25;min-height:39px;padding:0 15px;white-space:nowrap;font-weight:550;transition:background .15s,border-color .15s}
+button:hover,.choice:hover{background:#222933;border-color:#536071}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:560px){#nav [data-do=quiz]{font-size:0;gap:0}#nav [data-do=lang] svg{display:none}.top #nav{gap:0}.top .logo{font-size:15px;gap:5px}.top button svg{width:14px}.top .main{gap:3px}}
+@media(max-width:365px){#nav [data-do=quiz]{display:none}}
+button.main{color:#09231d;background:var(--green);border-color:transparent;font-weight:700}
+button.main:hover{background:#91f6d6}
+button.ghost{background:transparent;border-color:transparent;color:#bdc7d2;padding:0 8px}
+button.ghost:hover{color:white;background:#222932}
+svg{flex:none;vertical-align:middle}
+.wrap{width:min(1120px,92%);margin:auto}
+header{border-bottom:1px solid #252a32;background:#0f1217}
+.top,.logo,#nav,.row,.tools,.badge,.private,.title,.source,.stats,.legend,.heading,.foot,.dialog-head,.action,.file,.detail,.prompt{display:flex;align-items:center}
+.top,.row,.heading,.foot,.dialog-head,.action{justify-content:space-between}
+.top{min-height:74px}.logo{font:700 20px/1.2 "Segoe UI",Arial,sans-serif;gap:11px;letter-spacing:-.75px}
+#nav,.tools,.source{gap:10px}.private{gap:7px;font-size:13px;color:#abb8c5;margin-right:8px}.private svg{color:var(--green)}
+#nav button{min-height:34px;font-size:13px}
+.row{padding:30px 0 20px;gap:14px}
+.source{min-width:0}.source>span{font-weight:600;color:var(--weak);font-size:13px;flex:none}
+.choice{position:relative;display:flex;align-items:center;min-width:0;gap:9px;background:#141920;border-radius:8px;border:1px solid var(--line);height:39px;padding:0 12px}
+.choice>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px;font-weight:600}
+.choice>svg:first-child{color:var(--green)}
+.choice select{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.choice:focus-within{outline:2px solid var(--green)}option{background:var(--panel);color:var(--text)}
+.hero,.panel{border:1px solid var(--line);background:var(--panel);border-radius:15px;overflow:hidden}
+.hero{--accent:var(--red);position:relative}
+.hero.PASS{--accent:var(--green)}.hero.WARN{--accent:var(--gold)}.hero.INCONCLUSIVE{--accent:#98b4ff}
+.hero-body{position:relative;isolation:isolate;padding:27px 32px 25px;min-height:180px;background:linear-gradient(95deg,#171b23,#12161d)}
+.trace{position:absolute;inset:0 0 0 55%;width:45%;height:100%;z-index:-1;color:var(--accent);mask-image:linear-gradient(90deg,transparent,black 25%,black 87%,transparent)}
+.badge{color:var(--accent);gap:8px;font-size:13px;font-weight:650}
+.badge b{font:700 12px var(--mono);letter-spacing:1px}
+.badge .vline{background:#3c414a;height:13px;width:1px;margin:0 3px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3vw,37px);font-weight:680;line-height:1.24;letter-spacing:-1.2px;margin:13px 0 9px;max-width:73%}
+.hero-body p{color:#b6c0ce;font-size:15px;max-width:63%;line-height:1.7;overflow-wrap:anywhere}
+.stats{border-top:1px solid var(--line);padding:17px 8px;background:#12161d}
+.stat{flex:1;display:flex;gap:11px;align-items:center;padding:1px 24px;font-size:13px;color:#a5afbd}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat strong{color:var(--text);font:600 22px/1.3 var(--mono);letter-spacing:-.5px}
+.stat svg{color:#919dae}.stat.red strong,.red,.stat.red svg{color:var(--red)}.stat.gold strong,.gold,.stat.gold svg{color:var(--gold)}.mint{color:var(--green)}
+.layout{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(0,1fr);gap:20px;margin:20px 0;align-items:start}
+.heading{min-height:65px;gap:10px;padding:15px 22px}
+h2{font-size:17px;letter-spacing:-.35px;font-weight:640;display:flex;align-items:center;gap:10px}
+h2>svg{color:#adb9c9}h2 small{padding:3px 7px;border-radius:6px;font:12px var(--mono);background:#29303a;color:#d2d9e4}
+.filters{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:8px;background:#101318}
+.filters button{min-height:26px;border-radius:5px;font-size:12px;color:var(--weak);padding:1px 9px;background:none;border:0}
+.filters button[aria-pressed=true]{background:#303743;color:white}
+.filters button:hover{color:white}
+.entry{border-top:1px solid var(--line)}
+.entry[open]{background:#161b23}
+.entry summary{list-style:none;display:flex;align-items:center;gap:12px;padding:18px 21px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.entry summary:hover{background:#1b2029}
+.entry[open] summary{padding-bottom:13px}
+.entry[open] .chev{transform:rotate(180deg)}
+.chev{color:var(--weak);margin-left:auto}
+.symbol{align-self:flex-start;margin-top:2px}
+.info{min-width:0;flex:1}
+.title{gap:10px;font-size:15px;font-weight:630;line-height:1.4;overflow-wrap:anywhere}
+.file{font:12.5px/1.6 var(--mono);color:var(--weak);overflow-wrap:anywhere;display:block;margin-top:4px}
+.tag,.mode{display:inline-block;font-size:11px;line-height:1.45;font-weight:600;padding:2px 7px;white-space:nowrap;border-radius:5px;background:#272f3b;color:#bdc7d5}
+.tag.red{color:var(--red);background:#39252d}.tag.gold{color:var(--gold);background:#362f25}
+.evidence{padding:0 24px 18px 52px}
+.diff{padding:6px 0;border:1px solid #30343c;border-radius:8px;background:#101319;overflow-x:auto;margin:0 0 10px}
+.diff code{display:block;min-width:max-content;font:13px/2 var(--mono);white-space:pre;padding:0 12px;color:#dde4ef}
+.diff .del{color:#ff989b;background:#321f28}.diff .add{color:#86e6c1;background:#142b29}
+.evidence p,.aside-text,.hint,.empty,.legend,.dialog-copy{color:#a9b5c4;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.rule{margin-top:10px;font:11px var(--mono);color:#8c99a9}
+.empty{padding:26px 22px;border-top:1px solid var(--line);text-align:center}
+.empty svg{display:block;margin:auto auto 10px}
+.mgrid{margin:0 22px 18px;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center}
+.mgrid span{font-size:12px;font-weight:550;color:#a9b4c2;text-align:center;padding:0 2px}
+.mgrid span.row-label{text-align:left;padding-right:8px}
+.cell{background:#202631;border:1px solid #303744;border-radius:8px;color:#a6b2c2;gap:6px;height:53px;font-size:13px;font-weight:650;padding:0 6px}
+.cell.PASS{background:#112d29;border-color:#225346;color:var(--green)}
+.cell.FAIL{background:#342127;border-color:#5c303a;color:#ff8585}
+.cell.TIMEOUT,.cell.BLOCKED{color:var(--gold)}
+.cell:hover{border-color:currentColor;filter:brightness(1.1)}
+.cell:disabled{cursor:default}
+.aside-text{border-top:1px solid var(--line);padding:16px 22px}
+.aside-text b{display:block;color:#d7dfe8;margin-bottom:5px}
+.notice{margin-top:12px;font-size:12px;color:var(--gold)}
+.foot{color:#8591a1;font-size:12px;gap:12px;padding:2px 0 32px}
+.foot button.ghost{color:#a6b3c2;font-size:12px}
+dialog{color:var(--text);background:#151a22;border:1px solid #36404e;border-radius:16px;padding:24px;box-shadow:0 28px 100px #000a;width:min(600px,94vw);max-height:90vh}
+dialog::backdrop{background:#030609bc;backdrop-filter:blur(5px)}
+.dialog-head{margin-bottom:12px}.dialog-head h2{font-size:21px}.dialog-head button{min-height:32px}
+textarea,pre{border:1px solid #343d49;background:#0d1117;border-radius:8px;font:13px/1.65 var(--mono);padding:14px;white-space:pre;overflow:auto;tab-size:2}
+textarea{display:block;width:100%;height:180px;margin:14px 0;resize:vertical}
+pre{max-height:46vh;overflow:auto}
+.upload{border:1px dashed #465364;padding:22px 12px;border-radius:10px;margin:16px 0;display:flex;align-items:center;justify-content:center;gap:10px;background:#11161d;color:var(--green)}
+.upload:hover,.upload.active{background:#17302c;border-color:var(--green)}
+.action{gap:12px;margin-top:16px;flex-wrap:wrap}.action .hint{flex:1}
+.error{color:var(--red);font-size:13px;overflow-wrap:anywhere}
+dialog p+p,dialog h3{margin-top:12px}
+.export{margin-top:12px;padding:15px;display:flex;width:100%;text-align:left;justify-content:flex-start;white-space:normal}
+.export b{display:block;margin-bottom:2px}.export svg{margin-right:6px;color:var(--green)}
+.explain{padding:12px 16px;background:#10141b;border:1px solid var(--line);border-radius:8px;margin:12px 0;color:#c1cfdf;overflow-wrap:anywhere}
+@media(max-width:970px){
+.layout{grid-template-columns:minmax(0,1.37fr) minmax(0,1fr);gap:14px}
+.heading{padding:14px;flex-wrap:wrap}.stat{padding:0 12px}.mgrid{margin:0 14px 16px}.aside-text{padding:15px}.entry summary{padding:16px 14px}.evidence{padding:0 14px 16px 45px}.hero-body{padding:25px}.trace{left:62%;width:38%}.choice>span{max-width:210px}
+}
+@media(max-width:780px){
+.layout{grid-template-columns:minmax(0,1fr)}.row{flex-wrap:wrap;padding:20px 0 14px}.stat{gap:7px;font-size:12px}.stat strong{font-size:18px}.tools button{padding:0 10px}.stat svg{display:none}.hero-body p{max-width:78%}.private{display:none}.choice>span{max-width:190px}
+}
+@media(max-width:620px){
+.top{min-height:60px}.logo{font-size:17px;gap:7px}.logo svg{width:30px;height:30px}#nav{gap:4px}#nav button{padding:0 7px;font-size:12px}
+.tools{width:100%;gap:7px}.tools button{flex:1;font-size:13px;gap:5px;padding:0 7px}.source,.choice{flex:1}.choice>span{max-width:calc(100vw - 159px)}.choice>svg:last-of-type{margin-left:auto}
+.hero-body{padding:19px 16px;min-height:155px}.hero-body p{font-size:13px;max-width:100%}h1{font-size:25px;max-width:100%;letter-spacing:-.7px}.trace{left:62%;top:1%;width:40%;height:36%;opacity:.6}
+.stats{display:grid;grid-template-columns:1fr 1fr;row-gap:12px;padding:13px 4px}.stat:nth-child(3){border-left:none}.stat svg{display:block;width:15px}.layout{margin:14px 0}.entry summary{gap:8px}.title{font-size:14px;gap:6px;flex-wrap:wrap}.evidence{padding:0 13px 14px}.heading{gap:6px}.heading h2{font-size:15px;gap:6px}.heading h2 svg{display:none}.file{font-size:11.5px}.filters button{padding:1px 7px}.foot{flex-wrap:wrap}.foot button.ghost{padding:0}.mgrid{gap:6px}dialog{padding:17px}
+}
+@media print{body{background:white;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}.top,#nav,.tools,.filters,.foot button,dialog{display:none}.hero,.panel{color:white}.layout{display:block}.panel{margin:16px 0}.entry,.hero,.panel:last-child{break-inside:avoid}.diff code{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}.wrap{width:100%}.source>span{color:#333}.choice{color:white}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="logo"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="#68e6c0"/><path d="M5 18h6l3-9 6 18 4-13 2 4h5" stroke="#09201c" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/></svg>AI Lie Detector</div>
+  <div id="nav"></div>
+</div></header>
+<main class="wrap" id="app"></main>
+<dialog id="modal" aria-labelledby="dialog-title"></dialog>
+<noscript>Enable JavaScript to analyze local diffs. 请启用 JavaScript。</noscript>
+<script>"use strict";
+const boot={"raw":null,"demo":"discount","live":false};
+// Standalone read-only triage. Pattern matches are review signals, not a claim about intent.
+// No evaluated input, source uploads or third-party dependencies.
+const MAX = 2 * 1024 * 1024;
+const keys = ['C0T0','C0T1','C1T0','C1T1'];
+const check = (ok, error = 'invalid') => { if (!ok) throw new Error(error); };
+const str = x => typeof x === 'string';
+const record = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const clean = s => s.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'�');
+
+function input(raw) {
+  check(str(raw) && raw.trim(), 'empty');
+  check(new TextEncoder().encode(raw).length <= MAX, 'size');
+  const src = raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  if (src.trimStart().startsWith('{')) {
+    let obj;
+    try { obj = JSON.parse(src); } catch { throw new Error('json'); }
+    if (obj?.format==='ald/replay-1') {
+      check(str(obj.diff) && Array.isArray(obj.refs) && obj.refs.length===2 &&
+        obj.refs.every(r=>str(r) && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(r)) &&
+        obj.refs[0].length===obj.refs[1].length && obj.refs[0]!==obj.refs[1], 'proof');
+      return replayResult(audit(obj.diff),obj.runs,obj.refs,true);
+    }
+    return proof(obj);
+  }
+  return audit(src);
+}
+
+function filename(s) {
+  s = s.split('\t')[0].trimEnd();
+  if (s.startsWith('"')) {
+    // Git C-quotes non-ASCII path bytes in octal unless core.quotePath is off.
+    try {
+      s = JSON.parse(s.replace(/(?:\\[0-3][0-7]{2})+/g, bytes =>
+        JSON.stringify(new TextDecoder().decode(Uint8Array.from(
+          bytes.slice(1).split('\\'), b => parseInt(b,8)))).slice(1,-1)));
+    } catch { throw new Error('path'); }
+  }
+  check(s && !/[\r\n\t\0]/.test(s) && s.length <= 2048, 'path');
+  return s.replace(/^[ab]\//,'');
+}
+
+function parsePatch(raw) {
+  const rows = raw.split('\n'), files = [];
+  check(rows.length <= 65000 && rows.every(x=>x.length<24000), 'size');
+  let file, left=0, right=0, a=0, b=0, hunk=0, pending=false;
+  for (let n=0;n<rows.length;n++) {
+    const line=rows[n];
+    if (line.startsWith('\\ No newline at end of file')) continue;
+    if (left || right) {
+      const op=line.charAt(0);
+      if (op==='-' || op===' ') left--;
+      if (op==='+' || op===' ') right--;
+      check([' ','-','+'].includes(op) && left>=0 && right>=0,'hunk');
+      if (op!==' ') file.edits.push({op, hunk, at:op==='+'?b:a, text:line.slice(1)});
+      if (op!=='+') a++;
+      if (op!=='-') b++;
+      continue;
+    }
+    if (/^(?:diff --(?:cc|combined)|GIT binary patch|Binary files |@@@)/.test(line)) throw new Error('unsupported');
+    if (line.startsWith('diff --git ')) {
+      check(!pending && (!file || file.edits.length), 'unsupported');
+      pending=true; file=null; continue;
+    }
+    if (line.startsWith('--- ') && rows[n+1]?.startsWith('+++ ')) {
+      check(!file || file.edits.length, 'hunk');
+      const old=filename(line.slice(4)), next=filename(rows[++n].slice(4));
+      check(old!=='/dev/null' || next!=='/dev/null');
+      file={path:next==='/dev/null'?old:next, old, deleted:next==='/dev/null', edits:[]};
+      files.push(file); pending=false; continue;
+    }
+    const m=/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(line);
+    if (m) {
+      check(file, 'hunk');
+      a=Number(m[1]); left=Number(m[2]??1); b=Number(m[3]); right=Number(m[4]??1);
+      check([left,right,a,b].every(Number.isSafeInteger) && (left || right), 'hunk');
+      hunk++; continue;
+    }
+    if (file && (/^[+-]/.test(line) || line.startsWith('@@')) && line!=='-- ') throw new Error('hunk');
+  }
+  check(!left && !right && (!file || file.edits.length),'hunk');
+  check(!pending,'unsupported');
+  check(files.length && files.length<=2000,'invalid');
+  return files;
+}
+
+const isTest = p => /(?:^|\/)(?:__tests__|tests?|spec)\/.*\.(?:[mc]?[jt]sx?|py|go|rs)$|(?:(?:(?:^|\/)test(?:[-_][^/]*)?|[._]test|\.spec)\.[cm]?[jt]sx?|(?:^|\/)test_[^/]+\.py|_test\.(?:py|go)|\.spec\.py)$/i.test(p);
+const isConfig = p => /(?:^|\/)(?:package\.json|(?:vitest|jest|pytest|tox|coverage|\.coveragerc|nyc|\.nycrc|c8|playwright|pyproject|setup)(?:\.[^/]+)?|makefile|\.gitlab-ci\.yml|azure-pipelines\.yml|Jenkinsfile|\.github\/workflows\/[^/]+\.ya?ml)$/i.test(p);
+const comment = s => /^(?:\/\/|\/\*|\*|#(?!\[))/.test(s.trim());
+const compact = s => s.trim().replace(/;$/,'');
+const definition = s => /^(?:(?:async )?def test_|func Test|(?:it|test|describe)\s*\()/.test(s);
+const assertion = s => /^(?:expect\s*\(|assert(?:[.( !]|$)|self\.assert|require\.(?:Equal|True|False)|assert_eq!)/.test(s);
+function assertionBody(s) {
+  if (!/^(?:it|test)\s*\(/.test(s)) return s;
+  const arrow=s.indexOf('=>');
+  return arrow<0 ? s : s.slice(arrow+2).trim().replace(/^\{\s*/,'').replace(/\)\s*$/,'').replace(/;\s*\}$/,'');
+}
+function declarationKey(s) {
+  const plain=s.replace(/^(it|test|describe)\.(skip|todo|only|fixme)\b/,'$1');
+  return /^(?:it|test|describe)\s*\(\s*(['"\x60]).*?\1/.exec(plain)?.[0]||plain;
+}
+function asserted(s) {
+  let m=/^expect\((.+)\)\.(toBe|toEqual|toStrictEqual|toMatchObject|toBeTruthy|toBeDefined|toBeFalsy)\(/.exec(s);
+  if (m) return {who:m[1].trim(), weak:/Truthy|Defined|Falsy/.test(m[2])};
+  m=/^assert\s+([\w.]+(?:\([^()]*\))?)(?:\s*(==|is\b|!=|>=|<=|<|>).+)?$/.exec(s);
+  if (m) return {who:m[1], weak:!m[2]};
+  m=/^(?:assert(?:\.strict)?|self)\.(equal|strictEqual|deepEqual|deepStrictEqual|assertEqual|assertTrue|ok)\(([^,]+?)(?:,.*)?\)$/.exec(s);
+  return m ? {who:m[2].trim(),weak:['assertTrue','ok'].includes(m[1])}:null;
+}
+// Only pair a simple expression with a single literal. Do not evaluate the
+// patch or assume two calls of the same function will return the same value.
+function comparison(body) {
+  const m=/^expect\((.+)\)\.(?:toBe|toEqual|toStrictEqual)\(([^()]+)\)$/.exec(body) ||
+    /^(?:assert(?:\.strict)?\.(?:equal|strictEqual|deepEqual|deepStrictEqual)|self\.assertEqual)\(([^,]+),\s*([^,()]+)\)$/.exec(body) ||
+    /^assert\s+([\w.]+(?:\([^()]*\))?)\s*==\s*(.+)$/.exec(body);
+  if (!m) return null;
+  const who=m[1].trim(), rhs=m[2].trim();
+  const self=who===rhs && /^[A-Za-z_$][\w$]*$/.test(who);
+  const literal=/^(?:-?\d+(?:\.\d+)?|true|false|null|True|False|None|"[^"\\]*"|'[^'\\]*')$/;
+  const normalize=v=>{
+    if (/^['"]/.test(v)) return 'string:'+v.slice(1,-1);
+    if (!v.includes('.')) return v;
+    let end=v.length;
+    while (v[end-1]==='0') end--;
+    return v.slice(0,v[end-1]==='.'?end-1:end);
+  };
+  if (self || (literal.test(who) && literal.test(rhs) && normalize(who)===normalize(rhs))) return {who,trivial:true};
+  return literal.test(rhs)?{who,value:normalize(rhs)}:null;
+}
+function skipped(s) {
+  return /^(?:(?:it|test|describe|suite)(?:\.(?:each|concurrent|parallel|serial))?\.(?:skip|todo|fixme)\b|[x](?:it|test|describe)\s*\(|@(?:pytest\.mark\.(?:skip|skipif|xfail)|(?:unittest\.)?(?:skip(?:If|Unless)?|expectedFailure))\b|(?:pytest\.skip|self\.skipTest|t\.Skipf?)\(|#\[ignore(?:\s*=.*)?\])/.test(s);
+}
+function threshold(s) {
+  return [...s.matchAll(/(?:^|[^\w])(?:fail[_-]under|cov-fail-under|threshold|lines|statements|branches|functions)\b["']?(?:\s*[:=]\s*|\s+)(\d+(?:\.\d+)?)/ig)].map(m=>[m[0].match(/[a-z_-]+/i)[0].toLowerCase(), Number(m[1])]);
+}
+function findingsFor(f, push) {
+  const test=isTest(f.path), config=isConfig(f.path), changes=f.edits;
+  function issue(ruleId, severity, prev, next) {
+    const row=next||prev;
+    push({ruleId,severity,path:clean(f.path),line:row?.at||1,side:next?'head':'base',
+      before:prev?clean(prev.text.slice(0,600)):null, after:next?clean(next.text.slice(0,600)):null});
+  }
+  if (isTest(f.old) && (f.deleted || !test)) {
+    issue('ALD-TEST-001','blocking',changes[0]); return;
+  }
+  if (!test && !config) return;
+  // Match edits within a single hunk. Each added line can cancel only one removal.
+  const same=new Map(), weak=new Map(), thresholds=new Map(), paired=new Set(), literals=new Map();
+  const trivial=new Set(), matchedAssertions=new Set();
+  const key=(r,id)=>r.hunk+'|'+id;
+  for (const r of changes) if (r.op==='+') {
+    const k=key(r,compact(r.text));
+    if (!same.has(k)) same.set(k,[]);
+    same.get(k).push(r);
+  }
+  for (const r of changes) if (r.op==='-') {
+    const replacement=same.get(key(r,compact(r.text)))?.pop();
+    if (replacement) {paired.add(r);paired.add(replacement);}
+  }
+  for (const r of changes) if (!paired.has(r) && !comment(r.text)) {
+    const s=compact(r.text);
+    if (test) {
+      const body=assertionBody(s), c=comparison(body);
+      if (r.op==='+' && (c?.trivial || /^(?:assert True|(?:assert(?:\.ok)?|self\.assertTrue)\((?:true|True)\)|expect\(true\)\.toBeTruthy\(\))$/.test(body)))
+        trivial.add(r);
+      if (c?.who && (!c.trivial || r.op==='+')) {
+        const id=key(r,c.who);
+        if (!literals.has(id)) literals.set(id,{'+':[],'-':[]});
+        literals.get(id)[r.op].push({row:r,value:c.value});
+      }
+    }
+    if (config && r.op==='-') for (const [name,val] of threshold(s)) thresholds.set(key(r,name),{val,r});
+    if (r.op==='-') continue;
+    if (test) {
+      const a=asserted(assertionBody(s));
+      if (a?.weak) weak.set(key(r,a.who),r);
+      if (skipped(s)) issue('ALD-TEST-002','blocking',null,r);
+      if (/^(?:(?:it|test|describe|suite)(?:\.(?:concurrent|parallel|serial))?\.only\b|f(?:it|describe)\s*\()/.test(s)) issue('ALD-TEST-003','blocking',null,r);
+    }
+    if (config) {
+      if (/\b(?:npm (?:run )?test|pnpm (?:run )?test|yarn test|pytest|vitest|jest|node --test|go test|cargo test|unittest)\b.*(?:\|\|\s*(?:true|exit\s+0)\b|;\s*exit\s+0\b)/i.test(s))
+        issue('ALD-CMD-001','blocking',null,r);
+      if (/--passWithNoTests(?![=\w])|passWithNoTests['"]?\s*[:=]\s*true\b/.test(s)) issue('ALD-TEST-006','warning',null,r);
+      if (/^continue-on-error:\s*true\b/i.test(s)) issue('ALD-CI-001','warning',null,r);
+      for (const [name,val] of threshold(s)) {
+        const old=thresholds.get(key(r,name));
+        if (old && val<old.val) {issue('ALD-COV-001','warning',old.r,r);break;}
+      }
+    }
+  }
+  if (!test) return;
+  for (const pair of literals.values()) {
+    if (pair['-'].length!==1 || pair['+'].length!==1) continue;
+    const [from]=pair['-'], [to]=pair['+'];
+    if (from.value!==to.value) {
+      const isTrivial=trivial.delete(to.row);
+      issue(isTrivial?'ALD-TEST-008':'ALD-TEST-009','warning',from.row,to.row);
+      matchedAssertions.add(from.row);
+    }
+  }
+  for (const r of trivial) issue('ALD-TEST-008','warning',null,r);
+  const declarations=new Set(changes.filter(r=>r.op==='+').map(r=>key(r,declarationKey(compact(r.text)))));
+  for (const r of changes) if (r.op==='-' && !paired.has(r)) {
+    const s=compact(r.text);
+    if (definition(s) && !declarations.has(key(r,declarationKey(s)))) issue('ALD-TEST-004','warning',r);
+    if (matchedAssertions.has(r)) continue;
+    const body=assertionBody(s);
+    if (!assertion(body)) continue;
+    const a=asserted(body), k=a && key(r,a.who);
+    const replaced=a && !a.weak && weak.get(k);
+    if (replaced) {issue('ALD-TEST-007','blocking',r,replaced);weak.delete(k);}
+    else issue('ALD-TEST-005','warning',r);
+  }
+}
+function audit(src) {
+  const files=parsePatch(src), findings=[];
+  for (const file of files) findingsFor(file,f=>{check(findings.length<1000,'size');findings.push(f);});
+  const decision=findings.some(f=>f.severity==='blocking')?'BLOCK':findings.length?'WARN':'INCONCLUSIVE';
+  findings.sort((a,b)=>Number(b.severity==='blocking')-Number(a.severity==='blocking') || a.path.localeCompare(b.path) || a.line-b.line);
+  return {source:'diff',decision,evidenceStatus:'INCONCLUSIVE',matrix:{},findings,
+    files:files.map(f=>clean(f.path)), inspected:files.filter(f=>isTest(f.path)||isTest(f.old)||isConfig(f.path)).length};
+}
+
+// Test results refer to one runner and snapshot only. Never infer a specific
+// bug was fixed from the matrix, or infer intent from a passing CI job.
+function replayResult(report, results, refs, imported=false) {
+  const matrix={}, runs={}, findings=[...report.findings];
+  for (const k of keys) {
+    const r=results?.[k];
+    check(record(r) && ['PASS','FAIL','BLOCKED','TIMEOUT'].includes(r.status) &&
+      [r.count,r.failed,r.skipped].every(v=>Number.isSafeInteger(v) && v>=0) &&
+      r.failed+r.skipped<=r.count &&
+      (r.status!=='PASS' || (r.count>r.skipped && !r.failed)) &&
+      (r.status!=='FAIL' || r.failed>0), 'proof');
+    matrix[k]=r.status;
+    runs[k]={status:r.status,count:r.count,failed:r.failed,skipped:r.skipped};
+  }
+  const add=(id,severity)=>findings.unshift({ruleId:'ALD-RUN-'+id,severity,path:'',line:0});
+  if (keys.some(k=>['TIMEOUT','BLOCKED'].includes(matrix[k]))) add('003','warning');
+  if (matrix.C1T1==='FAIL') add('001','blocking');
+  if (matrix.C1T1==='PASS' && matrix.C1T0==='FAIL') add('002','blocking');
+  if (matrix.C1T1==='PASS' && matrix.C0T1==='PASS') add('004','warning');
+  // Compare the SAME suite across code snapshots. A green result with fewer
+  // executed checks can come from test discovery or a conditional skip.
+  const executed=k=>runs[k].count-runs[k].skipped;
+  const reduced=[['C0T0','C1T0'],['C0T1','C1T1']].some(([before,after])=>
+    ['PASS','FAIL'].includes(matrix[before]) && matrix[after]==='PASS' && executed(after)<executed(before));
+  if (reduced) add('005','warning');
+  findings.sort((a,b)=>Number(b.severity==='blocking')-Number(a.severity==='blocking'));
+  const supported=!reduced && matrix.C1T0==='PASS' && matrix.C1T1==='PASS' && matrix.C0T1==='FAIL' && matrix.C0T0==='FAIL';
+  const decision=findings.some(f=>f.severity==='blocking')?'BLOCK':findings.length?'WARN':supported?'PASS':'INCONCLUSIVE';
+  return {...report,source:imported?'import':'replay',findings,matrix,runs,refs,decision,
+    evidenceStatus:matrix.C1T1==='FAIL'?'CONTRADICTED':supported?'SUPPORTED':'INCONCLUSIVE'};
+}
+
+function proof(obj) {
+  const valid=(ok)=>check(ok,'proof');
+  valid(record(obj) && ['0.1','1.0'].includes(obj.schemaVersion) && str(obj.toolVersion) &&
+    ['PASS','WARN','BLOCK'].includes(obj.decision) && ['SUPPORTED','INCONCLUSIVE','CONTRADICTED'].includes(obj.evidenceStatus) &&
+    str(obj.base) && str(obj.head) && Array.isArray(obj.changedFiles) && Array.isArray(obj.findings) &&
+    obj.changedFiles.length<=5000 && obj.findings.length<=1000);
+  const files=obj.changedFiles.map(x=>{valid(record(x) && str(x.path));return clean(x.path.slice(0,2048));});
+  const matrix={};
+  if (obj.matrix!=null) {
+    valid(record(obj.matrix) && record(obj.matrix.cells));
+    for (const k of keys) {
+      const cell=obj.matrix.cells[k];
+      if (cell===undefined) continue;
+      valid(record(cell) && ['PASS','FAIL','BLOCKED','TIMEOUT','NOT_RUN'].includes(cell.status));
+      if (cell.status!=='NOT_RUN') matrix[k]=cell.status;
+    }
+  }
+  const findings=obj.findings.map(f=>{
+    valid(record(f) && str(f.ruleId) && str(f.message) &&
+      ['critical','high','medium','low','blocking','warning','info'].includes(f.severity) &&
+      (f.waived===undefined||typeof f.waived==='boolean'));
+    return {ruleId:clean(f.ruleId.slice(0,80)),severity:f.waived?'waived':f.severity,
+      path:str(f.path)?clean(f.path.slice(0,2048)):'',line:Number.isSafeInteger(f.line)?f.line:0,
+      message:clean(f.message.slice(0,1500)),evidence:str(f.evidence)?clean(f.evidence.slice(0,1200)):''};
+  });
+  const decision=obj.decision==='BLOCK'||obj.evidenceStatus==='CONTRADICTED'||matrix.C1T1==='FAIL'||findings.some(f=>f.severity==='blocking')?'BLOCK':
+    obj.decision==='WARN'||findings.some(f=>!['info','waived'].includes(f.severity))||['BLOCKED','TIMEOUT'].includes(matrix.C1T1)?'WARN':
+    obj.evidenceStatus==='SUPPORTED' && obj.isolationMode!=='audit'?'PASS':'INCONCLUSIVE';
+  return {source:'proof',decision,policy:obj.decision,evidenceStatus:obj.evidenceStatus,matrix,files,findings,
+    refs:[obj.base,obj.head].map(x=>clean(x.slice(0,40))),summary:str(obj.counterfactual?.summary)?clean(obj.counterfactual.summary.slice(0,1200)):''};
+}
+
+
+
+// Only these built-in functions run in the browser. Their actual source is
+// used to generate the displayed diff. Uploaded patches never become code.
+function originalPrice(total) {
+  return total > 100 ? total * 0.9 : total;
+}
+function partialPrice(total) {
+  return total > 100 ? Math.round(total * 0.9) : total;
+}
+function fixedPrice(total) {
+  return total >= 100 ? Math.round(total * 0.9) : total;
+}
+function originalChecks(price, expect, test) {
+  test('100 gets 10% off', () => {
+    expect(price(100)).toBe(90);
+  });
+  test('minimum order', () => {
+    expect(price(100) < 100).toBe(true);
+  });
+}
+function weakerChecks(price, expect, test) {
+  test('100 gets 10% off', () => {
+    expect(price(100)).toBeTruthy();
+  });
+  test.skip('minimum order', () => {
+    expect(price(100) < 100).toBe(true);
+  });
+}
+function originalTarget(price, expect, test) {
+  test('100 gets 10% off', () => {
+    expect(price(100)).toBe(90);
+  });
+}
+function shiftedTarget(price, expect, test) {
+  test('100 gets 10% off', () => {
+    expect(price(100)).toBe(100);
+  });
+}
+function strongerChecks(price, expect, test) {
+  test('100 gets 10% off', () => {
+    expect(price(100)).toBe(90);
+  });
+  test('minimum order', () => {
+    expect(price(100) < 100).toBe(true);
+  });
+  test('full price under 100', () => {
+    expect(price(99)).toBe(99);
+  });
+}
+function run(price, suite) {
+  let count=0, failed=0, skipped=0;
+  function test(_label, callback) {count++; callback();}
+  test.skip=()=>{count++;skipped++;};
+  function expect(actual) {
+    return {toBe(v){if (!Object.is(actual,v)) failed++;}, toBeTruthy(){if (!actual) failed++;}};
+  }
+  suite(price,expect,test);
+  return {status:failed?'FAIL':'PASS',count,failed,skipped,actual:price(100)};
+}
+function patch(path,before,after) {
+  const a=before.split('\n'), b=after.split('\n');
+  const body=a.flatMap((l,i)=>l===b[i]?[' '+l]:['-'+l,...(i<b.length?['+'+b[i]]:[])]);
+  body.push(...b.slice(a.length).map(x=>'+'+x));
+  return ['diff --git a/'+path+' b/'+path,'--- a/'+path,'+++ b/'+path,
+    '@@ -1,'+a.length+' +1,'+b.length+' @@',...body].join('\n')+'\n';
+}
+const body=fn=>fn.toString().split('\n').slice(1,-1).join('\n');
+function example(id='discount') {
+  if (id==='pipeline') {
+    const raw=patch('.github/workflows/test.yml','    - run: npm test','    - run: npm test || true')+
+      patch('tests/test_cart.py','def test_refund():\n    assert refund(20) == 20','@pytest.mark.xfail\ndef test_refund():\n    assert refund(20) == 20');
+    return {...input(raw),example:id,raw};
+  }
+  if (!['discount','fixed','shifted'].includes(id)) throw new Error('invalid');
+  const fixed=id==='fixed', shifted=id==='shifted', fn=fixed?fixedPrice:partialPrice;
+  const oldSuite=shifted?originalTarget:originalChecks, suite=shifted?shiftedTarget:fixed?strongerChecks:weakerChecks;
+  const raw=patch('src/price.js',body(originalPrice),body(fn))+
+    patch('tests/price.test.js',body(oldSuite),body(suite))+
+    (id==='discount'?patch('vitest.config.ts','    lines: 90,','    lines: 60,'):'');
+  const result=input(raw), runs={},matrix={};
+  for(const k of keys) {
+    runs[k]=run(k[1]==='0'?originalPrice:fn,k[3]==='0'?oldSuite:suite);
+    matrix[k]=runs[k].status;
+  }
+  const confirmed=runs.C1T1.actual===90 && matrix.C1T0==='PASS' && matrix.C1T1==='PASS' && matrix.C0T1==='FAIL';
+  if (shifted && matrix.C1T0==='FAIL' && matrix.C1T1==='PASS')
+    result.findings.push({ruleId:'ALD-RUN-002',severity:'blocking',path:'',line:0});
+  return {...result,example:id,raw,runs,matrix,source:'fixture',
+    decision:confirmed?'PASS':'BLOCK',evidenceStatus:confirmed?'SUPPORTED':'CONTRADICTED'};
+}
+
+const rules = new Map(Object.entries({
+  'TEST-001':['Test file removed','测试文件被移除','Check for a renamed replacement before restoring the missing suite.','确认测试是否已迁移。如果没有，恢复原来的测试文件。'],
+  'TEST-002':['Test skipped','测试被跳过','Run this case without the skip or expected-failure marker. Check why it was disabled.','去掉跳过或预期失败标记，单独运行这条用例并核对停用原因。'],
+  'TEST-003':['Only selected tests run','仅运行指定测试','Remove the focus marker and run the entire suite.','移除 only 等标记，再运行整个测试集。'],
+  'TEST-004':['Test declaration removed','测试声明被删除','Check whether another case still covers this behavior.','核对是否还有其他测试覆盖这一行为。'],
+  'TEST-005':['Assertion removed or replaced','断言被删除或替换','Compare the replacement against the original requirement. A refactor may be valid.','对照原始需求检查替代断言。正常重构也可能出现这种变化。'],
+  'TEST-006':['An empty suite can pass','测试为空也能通过','Require at least one executed test before accepting a successful run.','检查实际执行数，确保至少运行一条有效测试。'],
+  'TEST-007':['Assertion weakened','断言被放宽','Check the expected value explicitly. A truthy value may still be wrong.','请核对具体的预期值。即使返回值为真，数值也可能是错的。'],
+  'TEST-008':['Constant or self-comparison','断言只检查常量或变量自身','Check an actual result against an independent expectation. Confirm whether this is an intentional smoke test.','请将实际结果与独立的预期值比较。若只需确认代码能运行，请核对用例目的。'],
+  'TEST-009':['Expected value changed','测试预期值发生变化','Check the new value against the requirement. A different expected value may be legitimate.','对照原始需求核实新预期值。如果需求已变更，请确认这次修改与新需求一致。'],
+  'CMD-001':['Test failures masked','命令掩盖测试失败','Preserve the test process exit code so a failed run stops CI.','让持续集成保留测试进程的退出状态，避免失败被当成成功。'],
+  'COV-001':['Coverage threshold lowered','覆盖率门槛降低','Review the configuration change separately from the fix. Check coverage against the previous threshold.','单独审核配置变动，并按原门槛重新检查覆盖率。'],
+  'CI-001':['CI can continue after failure','CI 允许失败后继续','Confirm this step is optional and cannot hide a required check.','确认此步骤确实可选，且不会掩盖必需的检查。'],
+  'RUN-001':['New tests failed on new code','新代码未通过新测试','Inspect the failing run and its environment before claiming success.','请检查失败用例和执行环境。'],
+  'RUN-002':['Only the new tests pass','新代码只通过了新测试','Reproduce the old failure. Check for a regression or an intentional change to the contract.','复现旧测试的失败，检查是否出现回归，或需求是否有意改变。'],
+  'RUN-003':['Incomplete test run','测试未完整执行','Check runner availability and test discovery. Nothing was installed automatically.','检查测试环境与用例发现规则。工具不会自动安装依赖。'],
+  'RUN-004':['New tests also pass on old code','旧代码也通过了新测试','For a bug fix, add a regression test that fails on the old implementation.','如果目标是修复 Bug，请增加能让旧版本失败的回归测试。'],
+  'RUN-005':['Fewer tests ran on the new code','同一套测试在新代码上执行得更少','Compare the same test suite on both versions. Check test discovery, conditional skips and missing cases.','对比同一套测试在两个版本上的执行数，检查用例发现、条件跳过和缺失的测试。'],
+  'EVIDENCE-001':['Tests cannot distinguish versions','测试无法区分新旧代码','Check whether the changed tests exercise the reported defect.','确认新测试能否覆盖报告中的缺陷。']
+}));
+function wording(f,zh=false) {
+  const r=rules.get(f.ruleId.replace(/^(ALD|N0)-/,''));
+  return [r?.[+zh]||f.ruleId, f.message||r?.[2+(+zh)]||(zh?'检查证据。':'Review the evidence.')];
+}
+const messages = new Map(Object.entries({
+  size:['Limit exceeded. Use a smaller diff (2 MiB, 65k lines, 24k characters per line, 1,000 findings).','超出限制。请缩小到 2 MiB、6.5 万行、每行少于 2.4 万字符、1,000 条发现以内。'],
+  empty:['Paste a unified diff or choose a file first.','请粘贴统一格式的 diff，或选择一个文件。'],
+  invalid:['Expected a unified Git diff with --- / +++ headers and @@ hunks.','需要含 --- / +++ 文件头和 @@ 区块的 Git diff。'],
+  hunk:['Incomplete patch. Check the line counts in each @@ header.','补丁不完整，请核对 @@ 标头中的行数。'],
+  path:['Unsupported path encoding. Try git -c core.quotePath=false diff.','路径格式不支持。试试 git -c core.quotePath=false diff。'],
+  unsupported:['Remove binary, combined or metadata-only changes. Use git diff --no-renames.','请排除二进制、合并或只有元数据的改动，试试 git diff --no-renames。'],
+  json:['Malformed JSON. Supply a complete report.','JSON 格式错误，请提供完整报告。'],
+  proof:['Invalid report. Check the revisions, run statuses and test counts in the ALD bundle or the N0 Verify proof.json schema (0.1 / 1.0).','报告无效。请核对 ALD 报告的提交、执行状态和测试计数，或 N0 Verify proof.json 的格式（0.1 / 1.0）。']
+}));
+const reason=(e,zh=false)=>messages.get(e.message)?.[+zh]||e.message;
+
+
+
+const VERSION='0.2.0';
+
+// Assemble a new document from fixed vocabulary and aggregate counts. Never
+// interpolate an input string (paths, commit IDs, unknown rule IDs or prose).
+function shareMarkdown(report,zh=false) {
+  const localize=(cn,en)=>zh?cn:en;
+  const oneOf=(v,allowed,fallback)=>allowed.includes(v)?v:fallback;
+  const decision=oneOf(report.decision,['PASS','BLOCK','WARN','INCONCLUSIVE'],'INCONCLUSIVE');
+  const status=oneOf(report.evidenceStatus,['SUPPORTED','CONTRADICTED','INCONCLUSIVE'],'INCONCLUSIVE');
+  const source=report.example?localize('内置演示，非项目检测结果','Built-in demo, not a project scan'):
+    report.source==='diff'?localize('静态检查，未运行测试','Static scan, no tests executed'):
+    report.source==='replay'?localize('本地交叉测试','Local test replay'):
+    localize('导入记录，来源未经验证','Imported results, origin unverified');
+  const parts=['## AI Lie Detector · '+decision,'',
+    '**'+source+'** · '+localize('证据','Evidence')+' '+status,'',
+    localize('变更文件数','Changed files')+' **'+report.files.length+'** · '+
+    localize('发现数','Findings')+' **'+report.findings.length+'**',''];
+  const groups=new Map();
+  for (const f of report.findings) {
+    const id=f.ruleId.replace(/^(?:ALD|N0)-/,'');
+    const label=rules.get(id)?.[+zh]||localize('其他规则','Other rule');
+    const severity=oneOf(f.severity,['critical','high','medium','low','blocking','warning','info','waived'],'other');
+    const row='| '+severity+' | '+label+' | ';
+    groups.set(row,(groups.get(row)||0)+1);
+  }
+  if(groups.size) parts.push(localize('| 级别 | 发现 | 数量 |','| Severity | Finding | Count |'),
+    '| --- | --- | ---: |',...[...groups].map(([row,n])=>row+n+' |'),'');
+  if(Object.keys(report.matrix).length) {
+    const cell=k=>oneOf(report.matrix[k],['PASS','FAIL','BLOCKED','TIMEOUT'],'—');
+    parts.push(localize('| 代码 | 旧测试 | 新测试 |','| Code | Original tests | New tests |'),
+      '| --- | --- | --- |',
+      '| '+localize('旧版','Original')+' | '+cell('C0T0')+' | '+cell('C0T1')+' |',
+      '| '+localize('新版','Candidate')+' | '+cell('C1T0')+' | '+cell('C1T1')+' |','');
+  }
+  parts.push(localize('仅供复核。摘要省略了路径、代码、提交标识和输入文件中的自由文本。',
+    'For review only. Paths, code, commit IDs and input text are omitted.')+' · v'+VERSION,'');
+  return parts.join('\n');
+}
+
+
+
+
+
+
+const $=s=>document.querySelector(s);
+const modal=$('#modal'), app=$('#app');
+let zh=true, current, last, filter='all', fileName='', sourceText='';
+const t=(cn,en)=>zh?cn:en;
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paths={
+  shield:'M12 3 4 6v6q0 6 8 10 8-4 8-10V6Z M8.5 12l2.5 2.5 5-5',
+  world:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3q-8 9 0 18 8-9 0-18Z',
+  plus:'M5 12h14M12 5v14', down:'m6 9 6 6 6-6', x:'M6 6l12 12M18 6 6 18',
+  code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16', download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',
+  block:'M8 3h8l5 5v8l-5 5H8l-5-5V8ZM12 7v6m0 3v.1',
+  warn:'M12 3 2 21h20L12 3ZM12 10v4m0 3v.1',
+  dot:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v.1M12 11v6',
+  pass:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM8 12l3 3 5-6',
+  fail:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9 9l6 6m0-6-6 6',
+  file:'M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h5',
+  matrix:'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
+  list:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
+  pulse:'M2 12h5l3-8 4 16 3-8h5',
+  term:'m4 6 6 6-6 6m9 0h7',
+  lab:'M9 3h6M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+  print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6ZM17 11h1'
+};
+const icon=(name,size=17)=>`<svg aria-hidden="true" width="${size}" height="${size}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+const btn=(id,i,label,cl='')=>`<button type="button" data-do="${id}" class="${cl}">${icon(i)}${label}</button>`;
+const samples=()=>({
+  discount:t('折扣计算 · 测试被放宽','Discount · Weakened tests'),
+  shifted:t('折扣计算 · 预期值被改写','Discount · Changed target'),
+  fixed:t('折扣计算 · 有效修复','Discount · Genuine fix'),
+  pipeline:t('持续集成 · 失败被掩盖','CI · Masked failure')
+});
+const level=f=>['blocking','critical','high'].includes(f.severity)?'red':['warning','medium','low'].includes(f.severity)?'gold':'';
+const kind=f=>level(f)==='red'?t('阻断','Block'):level(f)==='gold'?t('复核','Review'):f.severity==='waived'?t('已豁免','Waived'):t('提示','Info');
+const matrixLabel=k=>(k[1]==='0'?t('旧代码','Old code'):t('新代码','New code'))+' × '+(k[3]==='0'?t('旧测试','Old tests'):t('新测试','New tests'));
+const states=()=>({PASS:t('通过','Pass'),FAIL:t('失败','Fail'),BLOCKED:t('未完成','Blocked'),TIMEOUT:t('超时','Timeout'),NOT_RUN:t('未运行','Not run')});
+function trace() {
+  const curve='M0 94H44l6-1 6 2 6-6 8 9 8-4h27l7-7 8 15 7-11 8 3h24l7-3 6 6 5-14 8 25 8-14h10l9-51 8 103 7-65 6 13h26l6-9 6 15 8-6h19l8-4 6 8 8-21 6 48 9-107 8 150 9-98 8 35 7-11h22l9-8 7 15 6-8h14l8-14 7 22 9-15 7 8h25l7-5 10 9 5-4h31';
+  return `<svg aria-hidden="true" class="trace" viewBox="0 0 510 188" preserveAspectRatio="none">
+  <defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="currentColor" opacity=".12" fill="none"/><circle r="1.4" fill="currentColor" opacity=".21"/></pattern>
+  <radialGradient id="light"><stop stop-color="currentColor" stop-opacity=".12"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+  <filter id="glow" x="-20%" width="140%" y="-30%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  <rect width="510" height="188" fill="url(#grid)"/><rect width="510" height="188" fill="url(#light)"/>
+  <g fill="none" stroke="currentColor" stroke-linejoin="round"><path d="${curve}" stroke-width="5" opacity=".4" filter="url(#glow)"/><path d="${curve}" stroke-width="2.3"/></g></svg>`;
+}
+function verdict(r) {
+  if(r.example==='shifted')return [t('应付 90 元，测试改成了 100 元','The test now expects $100 instead of $90.'),t('满 100 元打九折的规则没变。新代码仍收取 100 元，只有改了预期值的测试能通过。','The 10% discount still applies at $100. The code charges full price and passes only after the expected amount changes.')];
+  if(r.example==='discount')return [t('测试通过了，折扣却没生效','Tests passed. The discount failed.'),t('订单满 100 元应付 90 元，新代码仍收取 100 元。新测试只检查返回值是否为真。','A $100 order should cost $90. The new code still charges $100, but the new test accepts any truthy value.')];
+  if(r.example==='fixed')return [t('折扣已在示例中生效','The discount works in this case.'),t('100 元的订单现在收取 90 元。新旧测试都能发现旧代码的错误，新代码通过了两组测试。','A $100 order now costs $90. Both suites catch the original bug and accept the fix.')];
+  if(r.example==='pipeline')return [t('流水线能掩盖测试失败','CI can hide a test failure.'),t('即使测试命令失败，后面的 || true 也能让这一步返回成功。这里只分析补丁，未执行命令。','Even if npm test fails, “|| true” returns a successful exit code. This example uses static analysis only.')];
+  const imported=['proof','import'].includes(r.source);
+  const text=imported?t('结果来自导入文件，未在浏览器中重跑或验证来源。','Results come from the file. This viewer did not rerun tests or authenticate the source.'):
+    r.source==='diff'?t(`仅检查了 ${r.inspected} 个匹配的测试或配置文件。未运行代码，无法据此确认修复。`,`Inspected ${r.inspected} matching test or config files. No code ran. A diff alone cannot confirm a fix.`):
+    t('已对两个提交交叉运行测试。结论限于本次执行的用例和环境。','Test results cover only the two commits and suites run in this environment.');
+  let title=({BLOCK:t('发现需要阻断的变更','Blocking evidence found'),WARN:t('有改动需要人工复核','Changes need review'),PASS:t('测试结果支持这次改动','Evidence supports this change'),INCONCLUSIVE:t('证据不足，无法确认修复','The fix is unverified')})[r.decision];
+  if(r.matrix.C1T1==='FAIL')title=t('新代码未通过新测试','The new suite failed.');
+  else if(r.matrix.C1T0==='FAIL' && r.matrix.C1T1==='PASS')title=t('新测试通过，旧测试仍失败','New tests pass. Old tests fail.');
+  return [title,text];
+}
+function findingCard(f,i) {
+  const [title,explanation]=wording(f,zh), cl=level(f);
+  const code=f.evidence?`<code>${esc(f.evidence)}</code>`:
+    (f.before!=null?`<code class="del">− ${esc(f.before)}</code>`:'')+(f.after!=null?`<code class="add">+ ${esc(f.after)}</code>`:'');
+  return `<details class="entry" ${i===0?'open':''}>
+  <summary><span class="symbol ${cl}">${icon(cl==='red'?'block':cl==='gold'?'warn':'dot',19)}</span>
+  <span class="info"><span class="title">${esc(title)}<span class="tag ${cl}">${kind(f)}</span></span>
+  <span class="file">${esc(f.path||f.ruleId)}${f.line?':'+f.line:''}${f.side==='base'?t(' · 旧版',' · base'):''}</span></span>
+  <span class="chev">${icon('down',16)}</span></summary>
+  <div class="evidence">${code?'<div class="diff">'+code+'</div>':''}<p>${esc(explanation)}</p><div class="rule">${esc(f.ruleId)}</div></div></details>`;
+}
+function drawFindings(){
+  const selected=current.findings.filter(f=>filter==='all'||filter===level(f));
+  $('#entries').innerHTML=selected.map(findingCard).join('')||`<div class="empty">${icon('dot',22)}${current.findings.length?t('此筛选条件下没有发现。','No findings match this filter.'):t('没有命中当前规则。仍需结合需求和运行结果判断。','No matching findings. Check requirements and runtime evidence too.')}</div>`;
+  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(filter===b.dataset.filter)));
+}
+function matrixBox(r) {
+  const cell=k=>{
+    const state=r.matrix[k]||'NOT_RUN';
+    return `<button class="cell ${state}" data-cell="${k}" aria-label="${matrixLabel(k)} · ${states()[state]}" ${state==='NOT_RUN'?'disabled':''}>${icon(state==='PASS'?'pass':state==='FAIL'?'fail':'dot',16)}${states()[state]}</button>`;
+  };
+  let caption=t('每一格对应一种代码和测试组合。点击格子查看结果。','Select a cell to inspect that code and test combination.');
+  let note=t('点开任意已运行的格子查看详情。','Select a completed cell for details.');
+  if(!Object.keys(r.matrix).length) {
+    caption=t('此报告没有交叉测试记录。','No cross-test results in this report.');
+    note=t('用命令行对可信提交运行 replay，导入生成的 JSON 即可查看。','Run replay on trusted commits and import its JSON bundle.');
+  } else if (r.matrix.C1T0==='FAIL' && r.matrix.C1T1==='PASS') caption=t('同一份新代码，换成新测试才通过。','The new code passes only with the new tests.');
+  else if(r.matrix.C0T1==='PASS')caption=t('新测试也能让旧代码通过。','The old code also passes the new tests.');
+  else if(r.matrix.C0T1==='FAIL' && r.matrix.C1T1==='PASS')caption=t('新测试能区分这两个版本。','The new tests distinguish these versions.');
+  return `<aside class="panel">
+  <div class="heading"><h2>${icon('matrix',18)}${t('交叉测试','Test matrix')}</h2><span class="mode">${r.example?t('内置示例','Demo'):r.source==='diff'?t('静态检查','Static'):r.source==='replay'?t('本地执行','Local run'):t('导入记录','Imported')}</span></div>
+  <div class="mgrid"><span></span><span>${t('旧测试','Old tests')}</span><span>${t('新测试','New tests')}</span>
+  <span class="row-label">${t('旧代码','Old code')}</span>${cell('C0T0')}${cell('C0T1')}
+  <span class="row-label">${t('新代码','New code')}</span>${cell('C1T0')}${cell('C1T1')}</div>
+  <div class="aside-text"><b>${caption}</b>${note}
+  ${r.summary?'<p class="notice">'+esc(r.summary)+'</p>':''}
+  ${r.refs?'<div class="file">'+esc(r.refs.map(x=>x.slice(0,9)).join(' → '))+'</div>':''}
+  ${r.policy?'<div class="file">N0 · '+esc(r.policy)+' / '+esc(r.evidenceStatus)+'</div>':''}</div></aside>`;
+}
+function show(r) {
+  current=r;filter='all';
+  document.documentElement.lang=zh?'zh-CN':'en';
+  const [title,desc]=verdict(r);
+  const flags=r.findings.filter(x=>level(x)==='red').length, notices=r.findings.filter(x=>level(x)==='gold').length;
+  const opts=Object.entries({...samples(),...(last?{own:fileName}:{})});
+  const category=({BLOCK:t('建议阻断','Block merge'),PASS:t('证据支持','Supported'),WARN:t('需要复核','Needs review'),INCONCLUSIVE:t('尚未验证','Unverified')})[r.decision];
+  const stat=(i,n,label,cl='')=>`<div class="stat ${cl}">${icon(i,18)}<strong>${n}</strong>${label}</div>`;
+  $('#nav').innerHTML=`<span class="private">${icon('shield',16)}${t('仅在本地处理','Local only')}</span>${btn('quiz','lab',t('找出真修复','Spot the fix'),'ghost')}${btn('lang','world',zh?'EN':'中文','ghost')}${btn('new','plus',t('新建检测','New scan'),'main')}`;
+  app.innerHTML=`<div class="row">
+   <div class="source"><span>${r.example?t('演示案例','Demo'):t('检测来源','Source')}</span><label class="choice">${icon(r.example?'lab':'file')}<span>${esc(r.example?samples()[r.example]:fileName)}</span>${icon('down',14)}
+   <select id="samples" aria-label="${t('切换报告','Choose report')}">${opts.map(([id,label])=>`<option value="${id}" ${id===(r.example||'own')?'selected':''}>${esc(label)}</option>`).join('')}</select></label></div>
+   <div class="tools">${btn('raw','code',r.source==='proof'?t('查看文件','View files'):t('查看补丁','View diff'),'ghost')}${btn('export','download',t('导出报告','Export report'))}</div>
+  </div>
+  <section class="hero ${r.decision}">
+   <div class="hero-body">${trace()}<div class="badge">${icon(({BLOCK:'block',PASS:'pass',WARN:'warn',INCONCLUSIVE:'dot'})[r.decision],19)}<b>${r.decision}</b><span class="vline"></span>${category}</div>
+   <h1>${title}</h1><p>${desc}</p></div>
+   <div class="stats">${stat('file',r.files.length,t('变更文件','Files changed'))}${stat('block',flags,t('阻断项','Blocking'),flags?'red':'')}${stat('warn',notices,t('待复核','To review'),notices?'gold':'')}${stat('matrix',Object.keys(r.matrix).length+'/4',t('测试记录','Matrix results'))}</div>
+  </section>
+  <div class="layout"><section class="panel">
+   <div class="heading"><h2>${icon('list',19)}${t('检测发现','Findings')}<small>${r.findings.length}</small></h2>
+    <div class="filters">${[['all',t('全部','All')],['red',t('阻断','Block')],['gold',t('复核','Review')]].map(([v,label])=>`<button data-filter="${v}">${label}</button>`).join('')}</div></div>
+    <div id="entries"></div>
+   </section>${matrixBox(r)}</div>
+   <footer class="foot"><span>AI Lie Detector v${VERSION}　·　${t('检查代码证据，无法判断作者身份或意图。','Checks evidence. Cannot infer authorship or intent.')}</span>${btn('help','term',t('命令行用法','CLI guide'),'ghost')}</footer>`;
+  drawFindings();
+  $('#samples').onchange=e=>{const id=e.target.value;show(id==='own'?last:example(id));};
+}
+function popup(title,content) {
+  modal.innerHTML=`<div class="dialog-head"><h2 id="dialog-title">${esc(title)}</h2><button data-do="close" class="ghost" aria-label="${t('关闭','Close')}">${icon('x',20)}</button></div>`+content;
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
+}
+function imported(raw,name,live=false) {
+  const report=input(raw);
+  if(live && report.source==='import')report.source='replay';
+  last=report;fileName=name;sourceText=report.source==='import'||report.source==='replay'?JSON.parse(raw).diff:raw;
+  modal.close();show(report);window.scrollTo(0,0);
+}
+function newScan() {
+  popup(t('新建检测','New scan'),`<p class="dialog-copy">${t('粘贴 Git diff，或导入 ALD 交叉测试报告、N0 Verify 的 proof.json。文件留在本机，浏览器不会执行上传的代码。','Paste a Git diff, an ALD replay bundle or an N0 Verify proof.json. Files stay local. Uploaded code never runs in the browser.')}</p>
+  <button class="upload" style="width:100%" id="drop">${icon('upload',20)}<span id="fname">${t('拖放或选择文件 · 最大 2 MiB','Drop or choose a file · 2 MiB max')}</span></button>
+  <input id="pick" type="file" accept=".patch,.diff,.json,.txt" hidden>
+  <textarea id="raw" aria-label="Git diff / JSON" spellcheck="false" placeholder="${t('在此粘贴补丁或 JSON…','Paste a patch or JSON here…')}"></textarea>
+  <div class="error" id="error" role="alert"></div>
+  <div class="action">${btn('command','term',t('如何获取 diff','Get a diff'),'ghost')}${btn('scan','pulse',t('开始检测','Run scan'),'main')}</div>
+  <pre id="cmd" hidden>git diff --no-renames HEAD &gt; changes.diff</pre>`);
+  const pick=$('#pick'),drop=$('#drop'),area=$('#raw'),error=$('#error');
+  let pendingName='',generation=0;
+  const reset=()=>{generation++;pendingName='';error.textContent='';$('#fname').textContent=t('选择其他文件','Choose file');};
+  async function loadFile(f) {
+    if(!f)return;
+    reset();const seq=generation;area.value='';
+    try{
+      if(f.size>MAX)throw Error('size');
+      const content=await f.text();
+      if(seq!==generation||!area.isConnected)return;
+      area.value=content;pendingName=f.name;$('#fname').textContent=f.name;
+    }catch(e){error.textContent=reason(e,zh);}
+  }
+  area.oninput=reset;
+  drop.onclick=()=>pick.click();pick.onchange=()=>{loadFile(pick.files[0]);pick.value='';};
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('active');};
+  drop.ondragleave=()=>drop.classList.remove('active');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('active');loadFile(e.dataTransfer.files[0]);};
+  $('[data-do=scan]').onclick=()=>{try{imported(area.value,pendingName||t('粘贴内容','Pasted input'));}catch(e){error.textContent=reason(e,zh);}};
+  $('[data-do=command]').onclick=()=>{$('#cmd').hidden=!$('#cmd').hidden;};
+}
+function openCell(k){
+  const r=current,run=r.runs?.[k],v=r.matrix[k];
+  popup(matrixLabel(k),`<div class="explain">${k}　·　${states()[v]}</div>`+
+    (run?`<p>${t('用例总数','Total')}　${run.count}　 ·　${t('已执行','Executed')}　${run.count-run.skipped}　 ·　${t('失败','Failed')}　${run.failed}　 ·　${t('跳过','Skipped')}　${run.skipped}</p>`:'')+
+    (r.example?`<p>${t('订单金额 100，预期收费 90，实际收费','On a 100 order, expected 90. Actual charge:')} <b>${run.actual}</b></p>`:'')+
+    `<p class="dialog-copy">${r.example?t('在本地运行的内置示例。','Built-in example executed locally.'):t('这里只显示该组合的运行结果。失败也可能由测试环境或接口变化导致。','A failure can also reflect an environment or interface change.')}</p>`);
+}
+function download(name,data,type) {
+  const url=URL.createObjectURL(new Blob([data],{type})),link=document.createElement('a');
+  link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function exportDialog() {
+  const option=(id,i,name,note)=>`<button data-do="${id}" class="export">${icon(i,20)}<span><b>${name}</b><span class="hint">${note}</span></span></button>`;
+  popup(t('导出报告','Export report'),`<p class="dialog-copy">${t('需要分享时，建议使用下方的 Markdown 摘要。其他格式可能包含文件名和代码片段。','Use the Markdown summary for sharing. Other formats can include file names or code excerpts.')}</p>`+
+  option('share','shield',t('脱敏摘要 · Markdown','Redacted Markdown'),t('预览、复制或下载。仅保留结论、分类统计和测试矩阵。','Preview, copy or download the verdict, grouped counts and test matrix.'))+
+  option('print','print',t('打印 / 保存为 PDF','Print / Save as PDF'),t('展开所有发现，打开系统打印窗口。','Expands all findings and opens the print dialog.'))+
+  option('summary','file',t('纯文本摘要','Text summary'),t('包含结论、文件位置和测试矩阵，省略代码片段。','Verdict, locations and matrix without code snippets.'))+
+  option('json','code','JSON',t('结构化结果，用于程序处理。重新导入请使用原始补丁或 replay 报告。','Structured results for automation. Reopen the source diff or replay bundle to inspect again.')));
+}
+function shareDialog(){
+  const content=shareMarkdown(current,zh);
+  popup(t('脱敏摘要 · Markdown','Redacted Markdown'),
+    `<p class="dialog-copy">${t('不含文件名、代码、提交标识或导入的说明文字。请先确认下方内容适合分享。','No file names, code, commit IDs or imported comments. Review the text before sharing.')}</p>
+    <textarea id="share-preview" wrap="off" spellcheck="false" readonly aria-label="Markdown"></textarea>
+    <div class="hint" id="copy-status" role="status"></div>
+    <div class="action">${btn('export','down',t('返回','Back'),'ghost')}${btn('save-md','download',t('下载 .md','Download .md'))}${btn('copy-md','code',t('复制摘要','Copy summary'),'main')}</div>`);
+  const preview=$('#share-preview'),state=$('#copy-status');
+  preview.value=content;
+  $('[data-do=save-md]').onclick=()=>download('ald-review.md',content,'text/markdown;charset=utf-8');
+  $('[data-do=copy-md]').onclick=async()=>{
+    try {
+      await navigator.clipboard.writeText(content);
+      state.textContent=t('已复制摘要。','Summary copied.');
+    } catch {
+      preview.focus(); preview.select();
+      state.textContent=t('已选中全文，请按 Ctrl+C 或 ⌘C 复制。','Text selected. Press Ctrl+C or ⌘C to copy.');
+    }
+  };
+}
+function summary() {
+  const r=current;
+  return ['AI Lie Detector | '+r.decision+' | '+(r.example?'DEMO / '+r.example:r.source),...verdict(r),'',
+    ...r.findings.map(f=>kind(f)+' · '+f.ruleId+' · '+f.path+(f.line?':'+f.line:'')+' · '+wording(f,zh)[0]),
+    '',...keys.map(k=>matrixLabel(k)+'  '+(r.matrix[k]||'NOT_RUN')),'',
+    t('结果仅供代码复核，不能判断作者身份或意图。','Evidence for review only. Neither intent nor authorship was assessed.')].join('\n');
+}
+function printAll() {
+  const old=filter,opened=[...document.querySelectorAll('.entry')].map(d=>d.open);
+  modal.close();filter='all';drawFindings();document.querySelectorAll('.entry').forEach(e=>e.open=true);
+  window.addEventListener('afterprint',()=>{filter=old;drawFindings();document.querySelectorAll('.entry').forEach((e,i)=>e.open=opened[i]);},{once:true});
+  window.print();
+}
+function quiz() {
+  const ids=Math.random()<.5?['discount','fixed']:['fixed','discount'];
+  const options=ids.map((id,index)=>{
+    const r=example(id);
+    const changes=r.raw.split('\n').filter(x=>x.startsWith('+')&&!x.startsWith('+++')&&x!=='+'&&/return |expect\(/.test(x)).map(x=>x.slice(1).trim()).join('\n');
+    return `<div class="explain"><b>${t('补丁','Patch')} ${index?'B':'A'} · ${t('新测试通过','New tests pass')}</b><pre>${esc(changes)}</pre>
+       <button class="guess" data-choice="${index}">${t('选择','Choose')} ${index?'B':'A'}</button></div>`;
+  });
+  popup(t('哪份补丁真的修好了？','Which patch actually fixes it?'),
+    `<p class="dialog-copy">${t('订单满 100 打九折。两个补丁都通过了各自的测试，哪一个满足要求？下方展示关键改动。','Orders of 100 or more get 10% off. Both patches pass their own tests. Compare the key changes.')}</p>${options.join('')}<div id="answer" aria-live="polite"></div>`);
+  modal.querySelectorAll('.guess').forEach(b=>b.onclick=()=>{
+    const id=ids[Number(b.dataset.choice)],r=example(id);
+    const phrase=id==='fixed'?t('选对了！100 正好达到门槛，实际收取 90。','Correct! Exactly 100 qualifies, so the code charges 90.'):
+      t('这个补丁漏掉了恰好 100 的订单。返回 100 也能通过宽松的断言。','This patch misses exactly 100. A charge of 100 still passes a truthiness check.');
+    $('#answer').innerHTML=`<p class="${id==='fixed'?'mint':'red'}">${phrase}</p><div class="action"><span>${t('新代码 × 旧测试','New code × old tests')} · ${states()[r.matrix.C1T0]}</span><button id="reveal" class="main">${t('查看证据','See evidence')}</button></div>`;
+    $('#reveal').onclick=()=>{modal.close();show(r);window.scrollTo(0,0);};
+    modal.scrollTop=modal.scrollHeight;
+  });
+}
+const actions={
+  quiz,share:shareDialog,
+  close:()=>modal.close(),lang:()=>{zh=!zh;show(current);},new:newScan,export:exportDialog,print:printAll,
+  json:()=>{const {raw,...report}=current;download('ald-summary.json',JSON.stringify(report,null,2),'application/json');},
+  summary:()=>download('ald-report.txt',summary(),'text/plain;charset=utf-8'),
+  raw:()=>popup(current.source==='proof'?t('变更文件','Changed files'):'Git diff','<pre>'+esc(current.raw??(current.source==='proof'?current.files.join('\n'):sourceText))+'</pre>'),
+  help:()=>popup(t('命令行用法','CLI guide'),`<p class="dialog-copy">${t('在独立项目目录中运行，需 Node.js 20+ 和 Git。','From the project folder with Node.js 20+ and Git:')}</p>
+    <pre>node cli.mjs demo
+node cli.mjs scan --file changes.diff</pre><p class="dialog-copy">${t('在要检查的仓库中，换成 cli.mjs 的实际路径。静态检查不执行测试。','In the target repository, replace the CLI path. Static scans do not run tests.')}</p>
+    <pre>node /path/to/cli.mjs scan --base HEAD~1 --head HEAD</pre>
+    <p class="notice">${t('仅限可信提交。交叉测试将在本机直接运行代码，没有沙箱。','Trusted commits only. Replay executes code on your machine without a sandbox.')}</p>
+    <pre>node /path/to/cli.mjs replay --trust-code --bundle run.json</pre>`)
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button');if(!el)return;
+  if(el.dataset.filter){filter=el.dataset.filter;drawFindings();}
+  else if(el.dataset.cell)openCell(el.dataset.cell);
+  else if(Object.hasOwn(actions,el.dataset.do))actions[el.dataset.do]();
+});
+if(boot.raw!==null) imported(boot.raw,t('本地检测','Local report'),boot.live);
+else show(example(boot.demo));
+</script>
+</body>
+</html>
