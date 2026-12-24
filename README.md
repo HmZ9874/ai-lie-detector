@@ -2,7 +2,9 @@
 
 **The agent says the bug is fixed. Would the original tests agree?**
 
-[简体中文](README.zh-CN.md) · [Offline app](AI-Lie-Detector.html) · [Try a patch](examples/discount.diff) · [GitHub Action](action.yml)
+[简体中文](README.zh-CN.md) · [Download offline app](https://github.com/HmZ9874/ai-lie-detector/raw/main/AI-Lie-Detector.html) · [Try a patch](examples/discount.diff) · [GitHub Action](action.yml) · [Releases](https://github.com/HmZ9874/ai-lie-detector/releases)
+
+[![Tests on Ubuntu and Windows](https://github.com/HmZ9874/ai-lie-detector/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/HmZ9874/ai-lie-detector/actions/workflows/test.yml)
 
 Review changed tests and compare two commits. Works with patches from any coding agent or human. No account, API key or package installation needed.
 
@@ -87,7 +89,7 @@ Defaults to the previous commit and HEAD. The runner creates temporary snapshot 
 
 ## Check pull requests
 
-The included Node 24 action performs a static diff scan from the merge base. Once the detector has its own GitHub repository, replace the owner and immutable action commit below. Fetch both revisions. Keep the detector version independent from the changes under review.
+Save the following workflow as `.github/workflows/review-tests.yml` in the project you want to check. The Node 24 action scans the diff from the merge base without running the proposed code. The example pins the detector to the v0.2.0 implementation.
 
 ```yaml
 name: Review test changes
@@ -102,7 +104,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: OWNER/ai-lie-detector@COMMIT_SHA
+      - uses: HmZ9874/ai-lie-detector@8630046f98bfbe6c7fcfca91635eebfcf2c6181e # v0.2.0
         with:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.event.pull_request.head.sha }}

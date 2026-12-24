@@ -2,7 +2,7 @@
 
 **AI 说 Bug 修好了，原来的测试也能通过吗？**
 
-[English](README.md) · [离线应用](AI-Lie-Detector.html) · [示例补丁](examples/discount.diff)
+[English](README.md) · [下载离线应用](https://github.com/HmZ9874/ai-lie-detector/raw/main/AI-Lie-Detector.html) · [示例补丁](examples/discount.diff) · [版本发布](https://github.com/HmZ9874/ai-lie-detector/releases) · [自动化测试](https://github.com/HmZ9874/ai-lie-detector/actions/workflows/test.yml)
 
 ## 直接体验
 
@@ -66,4 +66,4 @@ node /path/to/cli.mjs replay --trust-code --runner python
 
 ## GitHub 与开发
 
-[英文文档](README.md) 提供了 PR 自动检查配置。项目发布后，将模板中的 OWNER 和 COMMIT_SHA 替换为实际账号和固定提交。Action 仅读取差异，不执行 PR 中的测试。任务摘要使用脱敏 Markdown，逐行批注仍显示文件路径和行号。变更源码后运行 `node build.mjs` 重新打包离线页面，再运行 `node --test`。
+将[英文文档中的工作流](README.md#check-pull-requests)保存到待检查项目的 `.github/workflows/review-tests.yml`。示例已固定到 v0.2.0 的实现提交。Action 仅读取差异，不执行 PR 中的测试。任务摘要使用脱敏 Markdown，逐行批注仍显示文件路径和行号。变更源码后运行 `node build.mjs` 重新打包离线页面，再运行 `node --test`。
